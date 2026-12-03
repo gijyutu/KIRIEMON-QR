@@ -6,10 +6,10 @@
 // QRコードの生成には vendor/qrcodegen-v1.8.0-es6.js の qrcodegen を使う。
 
 // 入力できる文字数の上限。画面のカウンター表示と検証の両方で使う。
-const MAX_CHARACTERS = 60;
+const MAX_CHARACTERS = 30;
 
 // QRコードに格納できるUTF-8バイト数の上限。
-// 文字数が60字以内でも、1文字あたりのバイト数によっては容量を超えることがあるため、
+// 文字数30字以内でも、1文字あたりのバイト数によっては容量を超えることがあるため、
 // QRコード生成前に別途チェックする。
 const MAX_UTF8_BYTES = 2330;
 
@@ -30,7 +30,7 @@ const segmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
 const halfwidthKanaPattern = /[\uFF66-\uFF9F]+/gu;
 
 // 全角カタカナ（ァ〜ヶ）を検出するパターン。
-// コードポイントを0x60引いて、対応するひらがなにする。
+// コードポイントを0x30引いて、対応するひらがなにする。
 const katakanaPattern = /[\u30A1-\u30F6]/gu;
 
 // 対応文字データベース（kana-db.json）のキー一覧。
@@ -50,7 +50,7 @@ const form = document.querySelector("#qr-form");
 const input = document.querySelector("#qr-text");
 // 不正な文字に波線を重ねるための透明レイヤー。
 const markers = document.querySelector("#qr-markers");
-// 「0 / 60」のように字数を表示するカウンター。
+// 「0 / 30」のように字数を表示するカウンター。
 const counter = document.querySelector("#qr-count");
 // 入力内容のエラーメッセージを表示する領域。
 const error = document.querySelector("#qr-error");

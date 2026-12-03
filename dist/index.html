@@ -23,14 +23,14 @@
 
       <form id="qr-form" class="editor"> <!-- 文字を入力してQRコードを生成するフォーム。送信処理はapp.jsが担当。 -->
         <label for="qr-text" class="visually-hidden">打ちたい文字</label> <!-- スクリーンリーダー用のラベル（画面では非表示）。 -->
-        <span id="qr-limit" class="visually-hidden">60字以内</span> <!-- スクリーンリーダー用の文字数制限の説明。 -->
+        <span id="qr-limit" class="visually-hidden">30字以内</span> <!-- スクリーンリーダー用の文字数制限の説明。 -->
         <div class="writing-area"> <!-- 入力欄と、波線を描く透明レイヤーを重ねる領域。 -->
           <div id="qr-markers" class="invalid-marker-layer" aria-hidden="true"></div> <!-- エラー箇所に波線を描く透明レイヤー。中身はapp.jsが作る。 -->
           <textarea id="qr-text" rows="4" placeholder="ここに文字を入力" spellcheck="false" autocapitalize="off" aria-describedby="qr-limit qr-hint qr-count qr-error"></textarea> <!-- 文字入力欄。入力量に合わせて高さが自動で広がる。 -->
         </div>
         <div class="field-details"> <!-- 入力ヒントと文字数カウンターの行。 -->
           <p id="qr-hint">対応するひらがな・カタカナ、句読点（！？。、）、長音（ー）、空白が使えます。</p> <!-- 使える文字のヒント。 -->
-          <span id="qr-count" class="count">0 / 60</span> <!-- 文字数カウンター。 -->
+          <span id="qr-count" class="count">0 / 30</span> <!-- 文字数カウンター。 -->
         </div>
         <p id="qr-error" class="error" role="alert"></p> <!-- エラーメッセージの表示欄。role="alert"で読み上げられる。 -->
         <button class="generate-button" type="submit" aria-haspopup="dialog" disabled> <!-- QRコード生成ボタン。入力が不正なあいだは押せない。 -->
