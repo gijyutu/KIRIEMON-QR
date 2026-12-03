@@ -16,6 +16,9 @@ const MAX_UTF8_BYTES = 2330;
 // 読み取り用の白い余白を上下左右に4セルずつ確保する。
 const QUIET_ZONE = 4;
 
+// 同じタブで「使い方」から戻るときに使う一時保存のキー。
+const GUIDE_DRAFT_KEY = "kiriemon-qr:guide-draft";
+
 // 文字列をUTF-8のバイト列に変換するためのエンコーダー。
 const encoder = new TextEncoder();
 
@@ -23,9 +26,8 @@ const encoder = new TextEncoder();
 // 濁点や結合文字を分けて数えてしまわないようにする。
 const segmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
 
-// 半角カタカナ（濁点・半濁点を含む）を検出するパターン。
-// NFKCで全角カタカナに変換すると、濁点・半濁点も1文字に合成される。
-const halfwidthKanaPattern = /[\uFF66-\uFF9D\uFF70][\uFF9E\uFF9F]?/gu;
+// 半角カタカナと半角の濁点・半濁点を検出するパターン。
+const halfwidthKanaPattern = /[\uFF66-\uFF9F]+/gu;
 
 // 全角カタカナ（ァ〜ヶ）を検出するパターン。
 // コードポイントを0x60引いて、対応するひらがなにする。
@@ -38,6 +40,9 @@ let kanaKeys = null;
 // kana-db.json の中で最も長いキーの書記素数。
 // 「きゃ」などの組み合わせを照合するときの上限に使う。
 let maxKeyLength = 0;
+
+// IMEで未確定の文字を入力している間は検証と送信を保留する。
+let isComposing = false;
 
 // 入力フォーム全体。submitイベントをここで受け取る。
 const form = document.querySelector("#qr-form");
@@ -61,7 +66,7 @@ const image = document.querySelector("#qr-image");
 const close = document.querySelector("#qr-close");
 
 // 入力文字をQRコード格納用のひらがな表現に正規化する。
-// 1. 半角カナをNFKCで全角カナに変換する（濁点・半濁点も合成される）。
+// 1. 半角カナと半角の濁点・半濁点をNFKCで正規化する。
 // 2. 全角カタカナのコードポイントから0x60を引いて、対応するひらがなにする。
 // 3. NFCで結合文字を1文字にまとめる。
 function toHiragana(value) {
@@ -84,11 +89,20 @@ function renderInvalidMarkers(source, ranges = []) {
     if (range.start < offset || range.end <= range.start) continue;
     // 範囲の手前までの文字をそのまま置く。
     markers.append(document.createTextNode(source.slice(offset, range.start)));
-    // 不正な範囲をspanで包み、CSSの波線下線を当てる。
-    const markedText = document.createElement("span");
-    markedText.className = "invalid-marker";
-    markedText.textContent = source.slice(range.start, range.end);
-    markers.append(markedText);
+    // 改行の直前には、折り返し幅を変えない目印を置く。
+    const invalidText = source.slice(range.start, range.end);
+    for (const part of invalidText.split(/(\r\n|[\r\n])/u)) {
+      if (!part) continue;
+      const marker = document.createElement("span");
+      if (part.startsWith("\r") || part.startsWith("\n")) {
+        marker.className = "invalid-break-marker";
+        markers.append(marker, document.createTextNode(part));
+      } else {
+        marker.className = "invalid-marker";
+        marker.textContent = part;
+        markers.append(marker);
+      }
+    }
     offset = range.end;
   }
   // 残りの文字を置く。
@@ -316,8 +330,7 @@ function makeQrPng(bytes) {
 
 // 現在の入力内容で検証し、画面表示を更新する。
 function updateInput() {
-  // 対応文字データベースの読み込みが終わるまでは、生成できないようにしておく。
-  if (!kanaKeys) {
+  if (!kanaKeys || isComposing) {
     generateButton.disabled = true;
     return;
   }
@@ -325,18 +338,24 @@ function updateInput() {
   setInputError(result.message, Boolean(result.message) || result.length === 0, result.invalidRanges);
 }
 
-// IMEの変換中は検証を保留し、生成ボタンを無効にしておく。
-// 変換途中の未確定文字をエラー扱いしないための処理。
-input.addEventListener("input", (event) => {
-  if (event.isComposing) {
-    generateButton.disabled = true;
-    renderInvalidMarkers(input.value);
-  } else {
-    updateInput();
+// IMEの変換開始時に、確定済みの入力に対するエラー表示を消す。
+function beginComposition() {
+  isComposing = true;
+  if (kanaKeys) {
+    setInputError("", true);
   }
+}
+
+input.addEventListener("compositionstart", beginComposition);
+input.addEventListener("input", (event) => {
+  if (event.isComposing && !isComposing) beginComposition();
+  updateInput();
 });
 // IMEの変換が確定したタイミングで検証する。
-input.addEventListener("compositionend", updateInput);
+input.addEventListener("compositionend", () => {
+  isComposing = false;
+  updateInput();
+});
 // テキストエリアのスクロールに合わせて、波線レイヤーの位置も同期する。
 input.addEventListener("scroll", () => {
   if (markers) {
@@ -344,8 +363,29 @@ input.addEventListener("scroll", () => {
     markers.scrollLeft = input.scrollLeft;
   }
 }, { passive: true });
-// 戻る・進むでページが復元されたときも、現在の入力内容で再検証する。
-window.addEventListener("pageshow", updateInput);
+// 同じタブで「使い方」を開く前に、入力を一時保存する。
+document.querySelector(".howto-link").addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  try {
+    sessionStorage.setItem(GUIDE_DRAFT_KEY, input.value);
+  } catch {
+    // ストレージを使えない環境でも、リンクによる移動は続ける。
+  }
+});
+
+// ブラウザーが入力を復元済みなら、その値を優先する。
+window.addEventListener("pageshow", () => {
+  try {
+    const draft = sessionStorage.getItem(GUIDE_DRAFT_KEY);
+    if (draft !== null) {
+      if (!input.value) input.value = draft;
+      sessionStorage.removeItem(GUIDE_DRAFT_KEY);
+    }
+  } catch {
+    // ストレージを使えない場合も、現在の入力を検証する。
+  }
+  updateInput();
+});
 updateInput();
 
 // 対応文字データベース（kana-db.json）を読み込む。
@@ -378,6 +418,7 @@ fetch("kana-db.json")
 // 「QRコードを生成」が押されたときの処理。
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (isComposing) return;
 
   // データベースの読み込みが終わっていない場合は生成しない。
   if (!kanaKeys) {

@@ -154,6 +154,21 @@ textarea {
   text-underline-offset: 0.1em;
 }
 
+/* 幅のない改行には、行末に赤い印を重ねる。 */
+.invalid-break-marker {
+  position: relative;
+}
+
+.invalid-break-marker::before {
+  position: absolute;
+  inset-inline-start: -0.25em;
+  inset-block-end: 0;
+  color: var(--accent);
+  font-size: 0.7em;
+  line-height: 1;
+  content: "↵";
+}
+
 /* 入力欄が空のときに表示される案内文の色。 */
 textarea::placeholder {
   color: var(--muted);
