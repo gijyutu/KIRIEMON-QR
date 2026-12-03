@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> <!-- スマホの画面幅に合わせる設定。 -->
     <meta name="description" content="入力した文字をブラウザー内でQRコードに変換し、大きく表示できます。"> <!-- 検索結果に表示される説明。 -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'"> <!-- 外部通信・外部スクリプトを禁止するCSP。connect-src 'self' は kana-db.json の読み込み用。 -->
-    <title>KIRIEMON</title> <!-- ブラウザーのタブに表示されるタイトル。 -->
+    <title>鶴城ガ丘QRコード作成</title> <!-- ブラウザーのタブに表示されるタイトル。 -->
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%23181818' d='M0 0h2v2H0zm2 2h2v2H2z'/%3E%3C/svg%3E"> <!-- タブやブックマークに表示されるアイコン。 -->
     <link rel="stylesheet" href="styles.css"> <!-- 共通のスタイルシート。 -->
     <script defer src="vendor/qrcodegen-v1.8.0-es6.js"></script> <!-- QRコード生成ライブラリ。deferでHTML読み込み後に実行。 -->
@@ -18,7 +18,7 @@
           <h1>鶴城丘高校 技術部</h1> <!-- 学校名。 -->
           <a class="howto-link" href="howto.html">使い方</a> <!-- 使い方ページへのリンク。 -->
         </div>
-        <p>KIRIEMON QRコード作成</p> <!-- ページの大きな見出し。 -->
+        <p>QRコード作成</p> <!-- ページの大きな見出し。 -->
       </header>
 
       <form id="qr-form" class="editor"> <!-- 文字を入力してQRコードを生成するフォーム。送信処理はapp.jsが担当。 -->
