@@ -36,7 +36,7 @@ const katakanaPattern = /[\u30A1-\u30F6]/gu;
 let kanaKeys = null;
 
 // kana-db.json の中で最も長いキーの書記素数。
-// 「きゃ」などの組み合わせを最長一致で探すときに使う。
+// 「きゃ」などの組み合わせを照合するときの上限に使う。
 let maxKeyLength = 0;
 
 // 入力フォーム全体。submitイベントをここで受け取る。
@@ -123,6 +123,33 @@ function setInputError(message, disabled = Boolean(message), invalidRanges = [])
   }
 }
 
+// 末尾から、辞書で照合できない文字が最も少なくなる区切り方を求める。
+function findKanaMatchLengths(units) {
+  const matchLengths = new Array(units.length).fill(0);
+  const unmatchedCounts = new Array(units.length + 1);
+  unmatchedCounts[units.length] = 0;
+
+  for (let start = units.length - 1; start >= 0; start--) {
+    unmatchedCounts[start] = unmatchedCounts[start + 1];
+    // 改行などは報告済みなので、辞書での照合対象から外す。
+    if (units[start].handled) continue;
+    unmatchedCounts[start]++;
+
+    let candidate = "";
+    const limit = Math.min(start + maxKeyLength, units.length);
+    for (let end = start; end < limit && !units[end].handled; end++) {
+      candidate += units[end].text;
+      const remainingUnmatched = unmatchedCounts[end + 1];
+      // 照合できない文字数が同じ場合は、長いキーを優先する。
+      if (kanaKeys.has(candidate) && remainingUnmatched <= unmatchedCounts[start]) {
+        unmatchedCounts[start] = remainingUnmatched;
+        matchLengths[start] = end - start + 1;
+      }
+    }
+  }
+  return matchLengths;
+}
+
 // 入力内容を検証し、QRコードに入れる文字列とエラーメッセージを返す。
 // submitted が true のときは、空入力もエラーにする（送信時のチェック用）。
 function validateInput(source, submitted = false) {
@@ -184,33 +211,18 @@ function validateInput(source, submitted = false) {
 
   // 対応文字データベースを読み込めているときだけ、文字の対応を確認する。
   if (kanaKeys) {
-    // 変換後の文字列を、左から最長一致でデータベースのキーに区切る。
-    // 例: 「きゃ」は2文字キー、「きよう」は「き」+「よ」+「う」。
+    const matchLengths = findKanaMatchLengths(convertedUnits);
     let unitIndex = 0;
     while (unitIndex < convertedUnits.length) {
-      const unit = convertedUnits[unitIndex];
-      if (unit.handled) {
-        unitIndex++;
-        continue;
-      }
-
-      let matchedLength = 0;
-      const maxLength = Math.min(maxKeyLength, convertedUnits.length - unitIndex);
-      for (let candidateLength = maxLength; candidateLength >= 1; candidateLength--) {
-        const candidate = convertedUnits
-          .slice(unitIndex, unitIndex + candidateLength)
-          .map((item) => item.text)
-          .join("");
-        if (kanaKeys.has(candidate)) {
-          matchedLength = candidateLength;
-          break;
-        }
-      }
-
+      const matchedLength = matchLengths[unitIndex];
       if (matchedLength > 0) {
         unitIndex += matchedLength;
         continue;
       }
+
+      const unit = convertedUnits[unitIndex];
+      unitIndex++;
+      if (unit.handled) continue;
 
       // データベースに無い文字は、元の入力のどこかを特定してエラーにする。
       const original = source.slice(unit.sourceStart, unit.sourceEnd);
@@ -221,7 +233,6 @@ function validateInput(source, submitted = false) {
         isSmallYoon,
       });
       invalidRanges.push({ start: unit.sourceStart, end: unit.sourceEnd });
-      unitIndex++;
     }
   }
 
@@ -250,7 +261,7 @@ function validateInput(source, submitted = false) {
       ? "長音は「ー」を入力してください。"
       : hasSmallYoon
         ? "小さい「ゃ・ゅ・ょ」は「きゃ」のように組み合わせて使ってください。"
-        : "対応しているひらがな・句読点（！？。、）・長音（ー）・空白を使ってください。";
+        : "対応するひらがな・カタカナ、句読点（！？。、）、長音（ー）、空白を使ってください。";
     messages.push(`${locations}は使えません。${hint}`);
   }
   if (submitted && length === 0) messages.push("変換する文字を入力してください。");
@@ -338,7 +349,7 @@ window.addEventListener("pageshow", updateInput);
 updateInput();
 
 // 対応文字データベース（kana-db.json）を読み込む。
-// single（1文字）と combo（組み合わせ）をまとめて、最長一致検索用の Set にする。
+// single（1文字）と combo（組み合わせ）をまとめて、照合用の Set にする。
 fetch("kana-db.json")
   .then((response) => {
     if (!response.ok) {
