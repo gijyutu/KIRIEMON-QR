@@ -30,28 +30,6 @@
   --result-surface: #fff;
 }
 
-:root[data-theme="christmas"] {
-  color: #1d3042;
-  background-color: #e6eff8;
-  background-image:
-    radial-gradient(ellipse at 18% 8%, #f9fcff, transparent 60%),
-    radial-gradient(ellipse at 92% 35%, #d8e8f6, transparent 62%),
-    linear-gradient(166deg, #eff7fc, #e0eaf6);
-  --muted: #4e6174;
-  --line: #788da2;
-  --divider: #c1d3e3;
-  --accent: #9b3046;
-  --focus: #365d7b;
-  --surface: #f9fcff;
-  --field-surface: #fff;
-  --primary: #28465d;
-  --primary-hover: #213a50;
-  --primary-active: #1b3042;
-  --disabled-surface: #dce7f1;
-  --disabled-text: #465d72;
-  --result-surface: #f2f7fc;
-}
-
 /* box-sizing: border-box で、幅や高さに余白・枠線を含めて計算する。
    レイアウトが崩れにくくなる、定番のリセット。 */
 *, *::before, *::after {
@@ -169,30 +147,8 @@ body, h1, h2, p {
   overflow-wrap: anywhere;
 }
 
-:root[data-theme="christmas"] .page-heading {
-  position: relative;
-  align-content: center;
-  padding: 19px 4px 12px;
-}
-
-:root[data-theme="christmas"] .page-owner {
-  color: #496783;
-}
-
-:root[data-theme="christmas"] .creation-heading {
-  --ornament-size: clamp(52px, 17vw, 76px);
-  min-height: clamp(116px, 32vw, 142px);
-  padding-inline-end: calc(var(--ornament-size) + 30px);
-}
-
-:root[data-theme="christmas"] .creation-heading h1 {
-  font-size: clamp(1.625rem, 7.7vw, 2.4rem);
-  letter-spacing: -0.035em;
-}
-
-/* 雪はページ全体の背景に置き、入力やボタンには重ねない。 */
-.winter-backdrop,
-.holiday-scene {
+/* 背景の雪は白い操作画面の背後で描画する。 */
+.winter-backdrop {
   display: none;
 }
 
@@ -207,157 +163,44 @@ body, h1, h2, p {
   display: block;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 10% 18%, #fff 0 1.25px, transparent 2px),
-    radial-gradient(circle at 81% 13%, #fff 0 1.75px, transparent 2.5px),
-    radial-gradient(circle at 93% 37%, #fff 0 1.25px, transparent 2px),
-    radial-gradient(circle at 7% 62%, #fff 0 1.75px, transparent 2.5px),
-    radial-gradient(circle at 89% 74%, #fff 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 16% 82%, #fff 0 2px, transparent 2.75px),
-    radial-gradient(circle at 55% 88%, #fff 0 1.5px, transparent 2.5px);
 }
 
-.winter-backdrop::before {
+/* 一枚分の雪模様だけ移動させると、繰り返しの境目でも雪の位置がつながる。 */
+.winter-backdrop::before,
+.winter-backdrop::after {
+  --snow-step: 216px;
   position: absolute;
-  inset: -52px -14% auto;
-  height: clamp(138px, 23vw, 204px);
-  border-bottom: 1px solid #ffffffcb;
-  border-radius: 50%;
-  box-shadow: 0 3px 6px -5px #829db6a8;
-  transform: rotate(-5deg);
+  inset: calc(-1 * var(--snow-step)) -8px 0;
   content: "";
+  background-size: 236px var(--snow-step);
+  background-image:
+    radial-gradient(circle at 11% 24%, #b8cbd7 0 1px, transparent 1.75px),
+    radial-gradient(circle at 73% 14%, #b2c4d1 0 1.25px, transparent 2px),
+    radial-gradient(circle at 47% 66%, #afc3d1 0 1px, transparent 1.8px),
+    radial-gradient(circle at 87% 82%, #c0d0db 0 1.5px, transparent 2.1px);
 }
 
-.scenefall,
-.scenefall::before,
-.scenefall::after {
-  position: absolute;
-  inset: 0;
-}
-
-.scenefall::before,
-.scenefall::after {
-  opacity: 0;
-  content: "";
-}
-
-.scenefall::before {
-  background:
-    radial-gradient(circle at 8% 15%, #fff 0 2px, transparent 3px),
-    radial-gradient(circle at 31% 12%, #fff 0 1.5px, transparent 2.4px),
-    radial-gradient(circle at 64% 23%, #fff 0 2px, transparent 3px),
-    radial-gradient(circle at 91% 12%, #fff 0 2.5px, transparent 3.5px),
-    radial-gradient(circle at 6% 43%, #fff 0 2.2px, transparent 3.1px),
-    radial-gradient(circle at 94% 53%, #fff 0 2.6px, transparent 3.5px),
-    radial-gradient(circle at 21% 68%, #fff 0 2px, transparent 2.9px),
-    radial-gradient(circle at 61% 84%, #fff 0 1.6px, transparent 2.5px),
-    radial-gradient(circle at 87% 92%, #fff 0 2px, transparent 2.9px);
-}
-
-.scenefall::after {
-  background:
-    radial-gradient(circle at 20% 22%, #fff 0 1.4px, transparent 2.3px),
-    radial-gradient(circle at 40% 7%, #fff 0 1.3px, transparent 2.2px),
-    radial-gradient(circle at 77% 31%, #fff 0 1.8px, transparent 2.8px),
-    radial-gradient(circle at 94% 64%, #fff 0 1.2px, transparent 2.2px),
-    radial-gradient(circle at 44% 62%, #fff 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 10% 77%, #fff 0 1.5px, transparent 2.6px),
-    radial-gradient(circle at 73% 78%, #fff 0 1.8px, transparent 2.8px);
-}
-
-/* 窓辺のオーナメントを、ガラスのにじみと雪の結晶で描く。 */
-:root[data-theme="christmas"] .holiday-scene {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: clamp(8px, 4vw, 24px);
-  display: block;
-  width: var(--ornament-size);
-  padding-top: 22px;
-  transform-origin: 50% 0;
-  pointer-events: none;
-}
-
-.holiday-scene::before {
-  position: absolute;
-  inset: 0 auto auto calc(50% - 0.5px);
-  width: 1px;
-  height: 24px;
-  background: linear-gradient(transparent, #8ea4b9 70%);
-  content: "";
-}
-
-.winter-ornament {
-  position: relative;
-  display: grid;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid #fff;
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 28% 22%, #fff, transparent 47%),
-    radial-gradient(circle at 32% 29%, #ecf8ff, #c1d8ec 72%, #afc9e0);
-  box-shadow: inset 0 0 10px #ffffffbd, 0 8px 18px #6689a737;
-}
-
-.winter-ornament::before {
-  position: absolute;
-  inset: -4px 40% auto;
-  height: 6px;
-  border-radius: 2px;
-  background: linear-gradient(95deg, #d2ad75, #f7e6bf 48%, #c09b61);
-  content: "";
-}
-
-.ornament-flake,
-.ornament-flake::before,
-.ornament-flake::after {
-  width: 2px;
-  border-radius: 999px;
-  background: #547c9cc9;
-}
-
-.ornament-flake {
-  position: relative;
-  height: 45%;
-}
-
-.ornament-flake::before,
-.ornament-flake::after {
-  position: absolute;
-  inset: 0;
-  transform: rotate(60deg);
-  content: "";
-}
-
-.ornament-flake::after {
-  transform: rotate(-60deg);
+.winter-backdrop::after {
+  --snow-step: 174px;
+  opacity: 0.65;
+  background-size: 197px var(--snow-step);
+  background-position: 34px 52px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .scenefall::before {
-    animation: snow-drift 3.8s ease-out both;
+  .winter-backdrop::before {
+    animation: snowfall 18s linear infinite;
   }
 
-  .scenefall::after {
-    animation: snow-drift 4.5s 150ms linear both;
-  }
-
-  .holiday-scene {
-    animation: ornament-sway 2.8s ease-in-out both;
+  .winter-backdrop::after {
+    animation: snowfall 24s -9s linear infinite;
   }
 }
 
-@keyframes snow-drift {
-  0% { opacity: 0; transform: translate(10px, -44px); }
-  22%, 70% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-12px, 54px); }
-}
-
-@keyframes ornament-sway {
-  0% { transform: rotate(-10deg); }
-  43% { transform: rotate(6deg); }
-  77% { transform: rotate(-2deg); }
-  100% { transform: rotate(0); }
+@keyframes snowfall {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(6px, calc(var(--snow-step) / 2)); }
+  to { transform: translate(0, var(--snow-step)); }
 }
 
 /* 結果ダイアログ内の「KIRIEMON」ロゴ文字。 */
@@ -372,14 +215,6 @@ body, h1, h2, p {
 .editor {
   display: grid;
   margin-top: 16px;
-}
-
-:root[data-theme="christmas"] .editor {
-  padding: clamp(14px, 4vw, 22px);
-  border: 1px solid var(--divider);
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: 0 12px 34px #2d537318;
 }
 
 /* 入力欄とエラー箇所の波線を重ねる。 */
@@ -635,11 +470,6 @@ body:has(.qr-dialog[open]) {
   padding: calc(8px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
 }
 
-:root[data-theme="christmas"] .dialog-heading {
-  border-bottom: 1px solid var(--divider);
-  background: #e5eff8;
-}
-
 /* ダイアログ内のロゴ文字は少し小さめにする。 */
 .dialog-heading .wordmark {
   font-size: 1.125rem;
@@ -719,11 +549,6 @@ body:has(.qr-dialog[open]) {
 
 /* 横向きや画面キーボードの表示中は、入力と結果をコンパクトにする。 */
 @media (max-height: 480px) {
-  :root[data-theme="christmas"] .creation-heading {
-    --ornament-size: 50px;
-    min-height: 96px;
-  }
-
   textarea {
     max-height: 122px;
   }
