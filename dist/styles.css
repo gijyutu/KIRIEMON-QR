@@ -43,8 +43,8 @@
   --primary: #922c40;
   --primary-hover: #792337;
   --primary-active: #621b2b;
-  --disabled-surface: #eadfd9;
-  --disabled-text: #61534e;
+  --disabled-surface: #f0ece3;
+  --disabled-text: #625951;
   --result-surface: #f6f8f2;
 }
 
@@ -179,59 +179,161 @@ body, h1, h2, p {
 }
 
 :root[data-theme="christmas"] .creation-heading {
-  --tree-size: clamp(62px, 20vw, 104px);
-  min-height: clamp(112px, 32vw, 152px);
-  padding-inline-end: calc(var(--tree-size) + 28px);
+  --tree-size: clamp(72px, 24vw, 112px);
+  isolation: isolate;
+  min-height: clamp(126px, 38vw, 170px);
+  padding-inline-end: calc(var(--tree-size) + 24px);
+  overflow: hidden;
   background:
-    radial-gradient(circle at 68% 20%, #f2d192 0 1px, transparent 2px),
-    radial-gradient(circle at 95% 27%, #ffedc4 0 1px, transparent 2px),
-    radial-gradient(circle at 71% 78%, #e5c894 0 1px, transparent 2px),
-    radial-gradient(circle at 94% 72%, #ffedc4 0 1px, transparent 2px),
-    linear-gradient(115deg, #102f25 48%, #2d6046);
+    radial-gradient(ellipse at 83% 70%, #365a45, transparent 58%),
+    linear-gradient(120deg, #0d261e 38%, #193d31);
+  box-shadow: 0 8px 22px #102f251a;
 }
 
-/* 疑似要素とグラデーションで、ツリーと星を描く。 */
-.holiday-tree {
+/* 文字の右側だけに、雪とツリーを重ねる。 */
+.holiday-scene {
   display: none;
 }
 
-:root[data-theme="christmas"] .holiday-tree {
+:root[data-theme="christmas"] .holiday-scene {
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: clamp(14px, 5vw, 28px);
+  z-index: -1;
+  inset: 0 0 0 52%;
   display: block;
-  width: var(--tree-size);
-  aspect-ratio: 1 / 1.16;
-  transform: translateY(-50%);
   pointer-events: none;
+  background:
+    radial-gradient(circle at 26% 24%, #f3debc7a 0 1px, transparent 1.9px),
+    radial-gradient(circle at 11% 64%, #edf5df69 0 1px, transparent 1.8px),
+    radial-gradient(circle at 83% 34%, #edf5df8c 0 1.25px, transparent 2px),
+    radial-gradient(circle at 88% 71%, #edf5df77 0 1px, transparent 1.8px),
+    radial-gradient(ellipse at 55% 84%, #d0dca532, transparent 30%);
 }
 
-.holiday-tree::before,
-.holiday-tree::after {
+.scenefall,
+.scenefall::before,
+.scenefall::after {
   position: absolute;
+  inset: 0;
+}
+
+.scenefall::before,
+.scenefall::after {
+  opacity: 0;
   content: "";
 }
 
-.holiday-tree::before {
-  inset: 16% 0 0;
+.scenefall::before {
   background:
-    radial-gradient(circle at 49% 24%, #ffe3a3 0 3%, transparent 4%),
-    radial-gradient(circle at 38% 47%, #c84754 0 4%, transparent 5%),
-    radial-gradient(circle at 63% 51%, #f7d897 0 4%, transparent 5%),
-    radial-gradient(circle at 27% 69%, #f7d897 0 3%, transparent 4%),
-    radial-gradient(circle at 52% 74%, #cc4b58 0 5%, transparent 6%),
-    radial-gradient(circle at 75% 71%, #ffe3a3 0 3%, transparent 4%),
-    linear-gradient(124deg, #a8c58b, #4d8563 67%);
-  clip-path: polygon(50% 0, 72% 32%, 62% 32%, 85% 59%, 74% 59%, 99% 86%, 57% 86%, 57% 100%, 43% 100%, 43% 86%, 1% 86%, 26% 59%, 15% 59%, 38% 32%, 28% 32%);
+    radial-gradient(circle at 22% 17%, #e9f3dfbb 0 1.5px, transparent 2.2px),
+    radial-gradient(circle at 16% 44%, #e9f3dfbb 0 1px, transparent 1.7px),
+    radial-gradient(circle at 86% 20%, #e9f3dfcf 0 2px, transparent 2.8px),
+    radial-gradient(circle at 89% 58%, #e9f3dfbb 0 1.5px, transparent 2.3px),
+    radial-gradient(circle at 27% 77%, #e9f3dfbb 0 1.5px, transparent 2.2px);
 }
 
-.holiday-tree::after {
+.scenefall::after {
+  background:
+    radial-gradient(circle at 9% 21%, #fff5da9c 0 1px, transparent 1.8px),
+    radial-gradient(circle at 33% 37%, #fff5da88 0 1px, transparent 2px),
+    radial-gradient(circle at 69% 13%, #fff5da9c 0 1px, transparent 2px),
+    radial-gradient(circle at 75% 65%, #fff5daab 0 1.25px, transparent 2px),
+    radial-gradient(circle at 14% 73%, #fff5da9c 0 1.25px, transparent 2px);
+}
+
+.holiday-tree {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: clamp(14px, 5vw, 28px);
+  width: var(--tree-size);
+  aspect-ratio: 1 / 1.18;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 6px 9px #05190f99);
+}
+
+.holiday-tree::before,
+.tree-lights {
+  position: absolute;
+  inset: 14% 0 0;
+}
+
+.holiday-tree::before {
+  background:
+    repeating-linear-gradient(158deg, #eef4c619 0 1px, transparent 1px 7px),
+    linear-gradient(116deg, #c2d8ad, #77967c 46%, #406e56 71%);
+  clip-path: polygon(
+    50% 0, 61% 18%, 69% 27%, 61% 29%,
+    72% 42%, 83% 51%, 71% 53%,
+    83% 68%, 98% 79%, 83% 84%, 63% 86%,
+    56% 86%, 56% 100%, 44% 100%, 44% 86%,
+    25% 88%, 2% 82%, 18% 70%, 29% 55%,
+    17% 55%, 32% 43%, 39% 31%, 31% 31%, 42% 18%
+  );
+  content: "";
+}
+
+.tree-lights {
+  background:
+    radial-gradient(circle at 50% 21%, #fff0bd 0 1.4px, #ffdf974d 2px, transparent 4.5px),
+    radial-gradient(circle at 42% 40%, #ffe6a2 0 1.7px, #ffdf9760 2.3px, transparent 5.5px),
+    radial-gradient(circle at 60% 42%, #f4a19c 0 1.3px, #9c3b47 2.1px 3.1px, transparent 3.7px),
+    radial-gradient(circle at 29% 66%, #f4a19c 0 1.3px, #9c3b47 2.1px 3.1px, transparent 3.7px),
+    radial-gradient(circle at 47% 64%, #fff0bd 0 1.7px, #ffdf9760 2.3px, transparent 5.5px),
+    radial-gradient(circle at 65% 61%, #ffe6a2 0 1.5px, #ffdf9760 2.2px, transparent 4.5px),
+    radial-gradient(circle at 55% 76%, #f4a19c 0 1.5px, #9c3b47 2.2px 3.1px, transparent 3.7px),
+    radial-gradient(circle at 77% 75%, #fff0bd 0 1.6px, #ffdf9760 2.2px, transparent 5px),
+    radial-gradient(circle at 20% 78%, #ffe6a2 0 1.2px, #ffdf974d 2px, transparent 4px);
+}
+
+.tree-star {
+  position: absolute;
   inset-block-start: 0;
-  inset-inline-start: 40%;
-  width: 20%;
+  inset-inline-start: 38%;
+  width: 24%;
   aspect-ratio: 1;
-  background: #ffe1a0;
-  clip-path: polygon(50% 0, 64% 34%, 100% 38%, 73% 62%, 81% 100%, 50% 80%, 19% 100%, 27% 62%, 0 38%, 36% 34%);
+  filter: drop-shadow(0 0 6px #fadd9ca8);
+}
+
+.tree-star::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #fff8dc, #e8b96a);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scenefall::before {
+    animation: snow-drift 3.8s ease-out both;
+  }
+
+  .scenefall::after {
+    animation: snow-drift 4.5s 150ms linear both;
+  }
+
+  .tree-lights {
+    animation: lights-on 1.55s 180ms ease-out both;
+  }
+
+  .tree-star {
+    animation: star-light 1.4s ease-out both;
+  }
+}
+
+@keyframes snow-drift {
+  0% { opacity: 0; transform: translate(8px, -30px); }
+  22%, 70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-10px, 34px); }
+}
+
+@keyframes lights-on {
+  from { opacity: 0; clip-path: inset(0 0 83% 0); }
+  to { opacity: 1; clip-path: inset(0); }
+}
+
+@keyframes star-light {
+  0% { opacity: 0.25; transform: scale(0.64); }
+  55% { opacity: 1; transform: scale(1.13); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 /* 結果ダイアログ内の「KIRIEMON」ロゴ文字。 */
@@ -599,8 +701,8 @@ body:has(.qr-dialog[open]) {
 /* 横向きや画面キーボードの表示中は、入力と結果をコンパクトにする。 */
 @media (max-height: 480px) {
   :root[data-theme="christmas"] .creation-heading {
-    --tree-size: 62px;
-    min-height: 92px;
+    --tree-size: 65px;
+    min-height: 96px;
   }
 
   textarea {

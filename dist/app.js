@@ -364,7 +364,7 @@ input.addEventListener("scroll", () => {
   }
 }, { passive: true });
 // 同じタブで「使い方」を開く前に、入力を一時保存する。
-document.querySelector(".howto-link").addEventListener("click", (event) => {
+document.querySelector(".howto-link")?.addEventListener("click", (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   try {
     sessionStorage.setItem(GUIDE_DRAFT_KEY, input.value);
