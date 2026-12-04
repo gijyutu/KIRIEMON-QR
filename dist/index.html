@@ -13,12 +13,11 @@
     <script defer src="app.js"></script> <!-- ページの動き（検証・QR生成）を担当。 -->
   </head>
   <body>
-    <div class="winter-backdrop" aria-hidden="true"></div>
+    <div class="winter-backdrop" aria-hidden="true"><span class="winter-lights"></span></div>
     <main class="workspace"> <!-- 画面全体のコンテナ。中央寄せや余白はCSSで調整。 -->
       <div class="page-actions">
-        <button class="theme-toggle" type="button" aria-pressed="true" hidden>
+        <button class="theme-toggle" type="button" aria-label="雪とイルミネーション" aria-pressed="true" hidden>
           <span class="theme-switch" aria-hidden="true"></span>
-          クリスマス仕様
         </button>
       </div>
       <header class="page-heading">
