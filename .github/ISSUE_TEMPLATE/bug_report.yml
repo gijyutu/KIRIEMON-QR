@@ -29,7 +29,6 @@ body:
       options:
         - QRコード生成
         - QRコード読み取り
-        - 使い方
         - その他
     validations:
       required: true

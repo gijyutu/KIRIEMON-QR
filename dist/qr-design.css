@@ -44,47 +44,22 @@ body {
 
 /* Sky Hero Stage */
 .hero {
-  position: relative;
   background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-horizon) 88%, var(--ground-light) 100%);
   padding: calc(16px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 44px max(20px, env(safe-area-inset-left));
   color: var(--ink-sky);
   overflow: hidden;
 }
 
-:root .hero .winter-backdrop {
-  position: absolute;
-  z-index: 0;
-}
-
 .hero-inner {
-  position: relative;
-  z-index: 1;
   max-width: 680px;
   margin: 0 auto;
 }
 
 /* Top Bar */
 .topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   padding-bottom: 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.22);
   margin-bottom: 28px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.brand-mark {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
 }
 
 .brand-text {
@@ -92,61 +67,6 @@ body {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink-sky);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Illumination Switch */
-.mode-switch {
-  display: inline-flex;
-  align-items: center;
-  background: rgba(23, 22, 23, 0.24);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  padding: 3px;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.mode-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: none;
-  background: transparent;
-  color: rgba(248, 247, 245, 0.78);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  padding: 6px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
-  min-height: 38px;
-}
-
-.mode-switch[hidden] {
-  display: none;
-}
-
-.mode-btn svg {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mode-btn[aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.mode-btn:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
 }
 
 /* Title */
