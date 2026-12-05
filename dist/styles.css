@@ -150,11 +150,11 @@ body, h1, h2, p {
   display: none;
 }
 
-:root[data-theme="christmas"] body {
+:root:is([data-theme="christmas"], [data-theme="snow"], [data-theme="lights"]) body {
   isolation: isolate;
 }
 
-:root[data-theme="christmas"] .winter-backdrop {
+:root:is([data-theme="christmas"], [data-theme="snow"], [data-theme="lights"]) .winter-backdrop {
   position: fixed;
   z-index: -1;
   inset: 0;
@@ -176,6 +176,12 @@ body, h1, h2, p {
     radial-gradient(circle at 73% 14%, #b2c4d1 0 1.25px, transparent 2px),
     radial-gradient(circle at 47% 66%, #afc3d1 0 1px, transparent 1.8px),
     radial-gradient(circle at 87% 82%, #c0d0db 0 1.5px, transparent 2.1px);
+}
+
+:root[data-theme="lights"] .winter-backdrop::before,
+:root[data-theme="lights"] .winter-backdrop::after,
+:root[data-theme="snow"] .winter-lights {
+  display: none;
 }
 
 .winter-backdrop::after {

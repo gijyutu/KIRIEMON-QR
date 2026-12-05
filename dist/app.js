@@ -55,7 +55,7 @@ const counter = document.querySelector("#qr-count");
 // 入力内容のエラーメッセージを表示する領域。
 const error = document.querySelector("#qr-error");
 // QRコード生成ボタン。入力が不正なときや空のときは無効化する。
-const generateButton = document.querySelector(".generate-button");
+const generateButton = form.querySelector('button[type="submit"]');
 // 生成したQRコードを大きく表示するダイアログ。
 const dialog = document.querySelector("#qr-dialog");
 // ダイアログ内に表示する、入力どおりの文字列。
@@ -212,7 +212,7 @@ function validateInput(source, submitted = false) {
   const value = convertedUnits.map((unit) => unit.text).join("");
   const length = convertedUnits.length;
   // カウンターを更新し、上限を超えたら赤く表示する。
-  counter.textContent = `${length} / ${MAX_CHARACTERS}`;
+  counter.textContent = `${length} / ${MAX_CHARACTERS} 字`;
   counter.classList.toggle("over-limit", length > MAX_CHARACTERS);
 
   // 上限を超えた分（61文字目以降）も波線を引く。
