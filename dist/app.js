@@ -16,7 +16,7 @@ const MAX_UTF8_BYTES = 2330;
 // 読み取り用の白い余白を上下左右に4セルずつ確保する。
 const QUIET_ZONE = 4;
 
-// 同じタブで「使い方」から戻るときに使う一時保存のキー。
+// 旧バージョンで保存された入力を復元するためのキー。
 const GUIDE_DRAFT_KEY = "kiriemon-qr:guide-draft";
 
 // 文字列をUTF-8のバイト列に変換するためのエンコーダー。
@@ -55,7 +55,7 @@ const counter = document.querySelector("#qr-count");
 // 入力内容のエラーメッセージを表示する領域。
 const error = document.querySelector("#qr-error");
 // QRコード生成ボタン。入力が不正なときや空のときは無効化する。
-const generateButton = document.querySelector(".generate-button");
+const generateButton = form.querySelector('button[type="submit"]');
 // 生成したQRコードを大きく表示するダイアログ。
 const dialog = document.querySelector("#qr-dialog");
 // ダイアログ内に表示する、入力どおりの文字列。
@@ -212,7 +212,7 @@ function validateInput(source, submitted = false) {
   const value = convertedUnits.map((unit) => unit.text).join("");
   const length = convertedUnits.length;
   // カウンターを更新し、上限を超えたら赤く表示する。
-  counter.textContent = `${length} / ${MAX_CHARACTERS}`;
+  counter.textContent = `${length} / ${MAX_CHARACTERS} 字`;
   counter.classList.toggle("over-limit", length > MAX_CHARACTERS);
 
   // 上限を超えた分（61文字目以降）も波線を引く。
@@ -363,16 +363,6 @@ input.addEventListener("scroll", () => {
     markers.scrollLeft = input.scrollLeft;
   }
 }, { passive: true });
-// 同じタブで「使い方」を開く前に、入力を一時保存する。
-document.querySelector(".howto-link")?.addEventListener("click", (event) => {
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  try {
-    sessionStorage.setItem(GUIDE_DRAFT_KEY, input.value);
-  } catch {
-    // ストレージを使えない環境でも、リンクによる移動は続ける。
-  }
-});
-
 // ブラウザーが入力を復元済みなら、その値を優先する。
 window.addEventListener("pageshow", () => {
   try {
