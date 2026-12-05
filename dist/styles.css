@@ -145,13 +145,61 @@ body, h1, h2, p {
   overflow-wrap: anywhere;
 }
 
-/* 背景の雪は白い操作画面の背後で描画する。 */
+/* 雪と電飾を操作面の後ろに重ねる。 */
 .winter-backdrop {
   display: none;
 }
 
+:root[data-theme="christmas"] {
+  --garland-height: clamp(82px, 9vw, 96px);
+  --side-inset: max(10px, calc(50% - 30rem));
+  background: #152b24;
+  --field-surface: #faf8f5;
+  --line: #8b7c71;
+  --primary: #7d2d34;
+  --primary-hover: #6d242b;
+  --primary-active: #5e1e24;
+  --disabled-surface: #ede8e2;
+  --disabled-text: #62564f;
+}
+
 :root[data-theme="christmas"] body {
+  display: flow-root;
   isolation: isolate;
+}
+
+:root[data-theme="christmas"] .workspace {
+  position: relative;
+  width: min(calc(100% - 44px), 35rem);
+  min-height: 0;
+  margin-block: calc(var(--garland-height) + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-bottom));
+  padding-block-start: 24px;
+  background: var(--surface);
+}
+
+:root[data-theme="christmas"] .workspace:not(.howto-page) .page-actions {
+  position: absolute;
+  inset-block-start: 18px;
+  inset-inline-end: max(var(--page-inset), env(safe-area-inset-right));
+  margin: 0;
+}
+
+:root[data-theme="christmas"] .workspace:not(.howto-page) .page-heading {
+  padding-block-start: 0;
+  padding-inline-end: 48px;
+}
+
+:root[data-theme="christmas"] .theme-switch {
+  background: #365949;
+}
+
+:root[data-theme="christmas"] .writing-area {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+:root[data-theme="christmas"] .generate-button {
+  border-radius: 3px;
 }
 
 :root[data-theme="christmas"] .winter-backdrop {
@@ -163,80 +211,143 @@ body, h1, h2, p {
   pointer-events: none;
 }
 
-/* 一枚分の雪模様だけ移動させると、繰り返しの境目でも雪の位置がつながる。 */
 .winter-backdrop::before,
 .winter-backdrop::after {
-  --snow-step: 216px;
+  --snow-step: 108px;
   position: absolute;
   inset: calc(-1 * var(--snow-step)) -8px 0;
   content: "";
-  background-size: 236px var(--snow-step);
+  background-size: 291px var(--snow-step);
   background-image:
-    radial-gradient(circle at 11% 24%, #b8cbd7 0 1px, transparent 1.75px),
-    radial-gradient(circle at 73% 14%, #b2c4d1 0 1.25px, transparent 2px),
-    radial-gradient(circle at 47% 66%, #afc3d1 0 1px, transparent 1.8px),
-    radial-gradient(circle at 87% 82%, #c0d0db 0 1.5px, transparent 2.1px);
+    radial-gradient(circle at 13% 74%, #f8ead8a0 0 0.75px, transparent 1.4px),
+    radial-gradient(circle at 31% 28%, #f8ead860 0 0.75px, transparent 1.4px),
+    radial-gradient(circle at 60% 61%, #f8ead870 0 1px, transparent 1.6px),
+    radial-gradient(circle at 87% 37%, #f8ead880 0 0.75px, transparent 1.4px),
+    radial-gradient(circle at 96% 90%, #f8ead850 0 0.75px, transparent 1.4px);
 }
 
 .winter-backdrop::after {
-  --snow-step: 174px;
-  opacity: 0.65;
-  background-size: 197px var(--snow-step);
-  background-position: 34px 52px;
+  --snow-step: 76px;
+  background-size: 223px var(--snow-step);
+  background-position: 39px 22px;
+  opacity: 0.45;
 }
 
-/* 赤と白のライトを半周期ずつずらして光らせる。 */
 .winter-lights {
   position: absolute;
-  inset: env(safe-area-inset-top, 0px) 0 auto;
-  height: 16px;
+  z-index: 1;
+  inset-block-start: env(safe-area-inset-top);
+  left: 50%;
+  display: grid;
+  grid-template-columns: 54% 46%;
+  width: min(calc(100% + 44px), 60rem);
+  transform: translateX(-50%);
 }
 
-.winter-lights::before,
-.winter-lights::after {
+/* 画面上端からたるむコード。電球は下半分の曲線に沿って配置する。 */
+.light-string {
+  position: relative;
+  height: clamp(45px, 6vw, 56px);
+}
+
+.light-string:nth-child(2) {
+  --lamp-offset: 6;
+  height: clamp(35px, 5vw, 46px);
+}
+
+.light-string::before {
   position: absolute;
-  inset: 0;
+  inset: -100% 0 auto;
+  height: 200%;
+  border: 1px solid #809081;
+  border-radius: 50%;
   content: "";
-  background-size: 76px 100%;
-  background-repeat: repeat-x;
 }
 
-.winter-lights::before {
-  background-image: radial-gradient(circle at 25% 50%, #fff2ed 0 1px, #ee5a61 2px, #c63846 3px, #ef68704d 4px, transparent 9px);
+.light-bulb {
+  position: absolute;
+  inset: var(--lamp-y) auto auto var(--lamp-x);
+  width: 9px;
+  height: 13px;
+  border-radius: 45% 45% 52% 52%;
+  background: var(--bulb);
+  box-shadow: inset 1px 2px 3px #fffc, 0 0 9px var(--glow), 0 0 16px var(--glow);
+  transform: translate(-50%, 4px) rotate(var(--tilt));
 }
 
-.winter-lights::after {
-  background-image: radial-gradient(circle at 75% 50%, #fff 0 2px, #bdcbd5 3px, #d2dfeab3 4px, transparent 9px);
+.light-bulb::before {
+  position: absolute;
+  inset: -5px 1px auto;
+  height: 6px;
+  border-radius: 2px 2px 0 0;
+  background: #526558;
+  content: "";
+}
+
+.light-bulb.red { --bulb: #f98d7a; --glow: #f66c5685; }
+.light-bulb.gold { --bulb: #ffca70; --glow: #f5b65282; }
+.light-bulb.ivory { --bulb: #fff1d4; --glow: #ffe0a782; }
+
+.light-bulb:nth-child(1) { --lamp-index: 0; --lamp-x: 9%; --lamp-y: 57%; --tilt: 16deg; }
+.light-bulb:nth-child(2) { --lamp-index: 1; --lamp-x: 24%; --lamp-y: 85%; --tilt: 8deg; }
+.light-bulb:nth-child(3) { --lamp-index: 2; --lamp-x: 41%; --lamp-y: 98%; --tilt: -5deg; }
+.light-bulb:nth-child(4) { --lamp-index: 3; --lamp-x: 58%; --lamp-y: 98%; --tilt: -9deg; }
+.light-bulb:nth-child(5) { --lamp-index: 4; --lamp-x: 77%; --lamp-y: 84%; --tilt: -8deg; }
+.light-bulb:nth-child(6) { --lamp-index: 5; --lamp-x: 91%; --lamp-y: 57%; --tilt: -17deg; }
+
+/* 左右のコードに沿って、上部の飾りより下へ電球を並べる。 */
+.side-lights {
+  --lamp-offset: 3;
+  --side-tilt: -24deg;
+  position: absolute;
+  z-index: 1;
+  inset-block: env(safe-area-inset-top) 0;
+  left: max(var(--side-inset), env(safe-area-inset-left));
+  width: 1px;
+  background: #809081;
+}
+
+.side-lights-end {
+  --lamp-offset: 6;
+  --side-tilt: 24deg;
+  right: max(var(--side-inset), env(safe-area-inset-right));
+  left: auto;
+}
+
+.side-lights .light-bulb {
+  inset: calc(var(--garland-height) + (100% - var(--garland-height)) * (var(--lamp-index) + 0.45) / 6) auto auto 50%;
+  width: 7px;
+  height: 11px;
+  transform: translate(-50%, 4px) rotate(var(--side-tilt));
+  transform-origin: center -3px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .winter-lights::before,
-  .winter-lights::after {
-    animation: twinkle 2.8s ease-in-out infinite;
+  /* 各コードで電球の位置順に点灯をずらす。 */
+  .light-bulb {
+    --light-cycle: 4.4s;
+    animation: light-chase var(--light-cycle) ease-in-out infinite;
+    animation-delay: calc((var(--lamp-offset, 0) + var(--lamp-index)) * 0.32s - var(--light-cycle));
   }
 
-  .winter-lights::after {
-    animation-delay: -1.4s;
-  }
-
-  .winter-backdrop::before {
-    animation: snowfall 18s linear infinite;
+  .winter-backdrop::before,
+  .winter-backdrop::after {
+    animation: snowfall 8.8s linear infinite;
   }
 
   .winter-backdrop::after {
-    animation: snowfall 24s -9s linear infinite;
+    animation-delay: -3s;
   }
 }
 
-@keyframes twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.32; }
+@keyframes light-chase {
+  0%, 30%, 100% { filter: brightness(0.56); }
+  12% { filter: brightness(1.5); }
 }
 
 @keyframes snowfall {
-  from { transform: translate(0, 0); }
-  50% { transform: translate(6px, calc(var(--snow-step) / 2)); }
-  to { transform: translate(0, var(--snow-step)); }
+  50% { transform: translate(8px, calc(var(--snow-step) / 2)); }
+  to { transform: translateY(var(--snow-step)); }
 }
 
 /* 結果ダイアログ内の「KIRIEMON」ロゴ文字。 */
